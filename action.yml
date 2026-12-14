@@ -1,0 +1,56 @@
+name: Bellows agent
+description: Invoke a Bellows agent from a workflow and optionally wait for its task to settle.
+branding:
+    icon: play-circle
+    color: blue
+inputs:
+    board-url:
+        description: Origin of the Bellows board, https only (http only for localhost).
+        required: true
+    agent:
+        description: The agent's id (its uuid), not its slug.
+        required: true
+    token:
+        description: The agent token (agt_...), from a secret.
+        required: true
+    input:
+        description: JSON object merged over the event defaults.
+        default: '{}'
+    repo:
+        description: Target repository, owner/name. Defaults to the agent's default repository.
+        default: ''
+    base-branch:
+        description: Base branch. Defaults to the agent's base branch.
+        default: ''
+    reply:
+        description: auto, none, pr or issue. auto replies to the issue thread on issue events.
+        default: auto
+    wait:
+        description: true to wait for the task to settle.
+        default: 'false'
+    timeout:
+        description: Seconds to wait, 1 to 21600.
+        default: '3600'
+    dedupe-key:
+        description: Overrides the default key repository/workflow/job/run_id/run_attempt[/matrix].
+        default: ''
+    fail-on:
+        description: Comma list of statuses that fail the step (failed, blocked, question, canceled). A timeout and an interrupt always fail the step.
+        default: failed,blocked,question,canceled
+    matrix:
+        description: Pass ${{ toJSON(matrix) }} in a matrix job so each leg gets its own key.
+        default: ''
+outputs:
+    invocation-id:
+        description: The invocation id.
+    task-id:
+        description: The task id.
+    task-url:
+        description: The task url on the board.
+    status:
+        description: invoked, or the last status seen (succeeded, failed, blocked, question, canceled, timeout, interrupted).
+    summary:
+        description: The agent's summary when the task settled.
+runs:
+    using: node24
+    main: dist/index.js
