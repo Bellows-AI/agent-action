@@ -134,6 +134,35 @@ describe('wait', () => {
         expect(errors[0]?.startsWith('::error::agent or invocation not found (404)')).toBe(true);
     });
 
+    it('an unanswered poll with an uncoded 4xx from a proxy is asked again', async () => {
+        const result = await runWith({
+            respond: script(
+                () => new Response('<html>not found</html>', { status: 404 }),
+                () => settled('succeeded', 'done')
+            ),
+        });
+        expect(result.code).toBe(0);
+        expect(
+            result.lines.filter((line) => line.startsWith('::warning::the board gave no answer; asking again'))
+        ).toHaveLength(1);
+        expect(result.files.get('out')).toContain(block('status', 'succeeded'));
+    });
+
+    it('repo, base-branch and matrix reach the invoke body', async () => {
+        const result = await runWith({
+            env: {
+                INPUT_WAIT: 'false',
+                INPUT_REPO: 'acme/notes-api',
+                'INPUT_BASE-BRANCH': 'main',
+                INPUT_MATRIX: '{"os":"linux"}',
+            },
+            respond: script(running),
+        });
+        const body = result.sent[0]?.body as { dedupe_key: string };
+        expect(body).toMatchObject({ repo: 'acme/notes-api', base_branch: 'main' });
+        expect(body.dedupe_key).toMatch(/^acme\/notes-api\/Agent\/review\/55\/1\/[0-9a-f]{12}$/);
+    });
+
     it('wait false sets invoked and never polls', async () => {
         const result = await runWith({ env: { INPUT_WAIT: 'false' }, respond: script(running) });
         expect(result.code).toBe(0);

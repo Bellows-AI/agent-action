@@ -393,7 +393,7 @@ var STATUS_TIMEOUT = "timeout";
 var STATUS_INTERRUPTED = "interrupted";
 var MASK = "***";
 var PULL_REQUEST_TARGET_WARNING = "pull_request_target runs with secrets: never check out or run code from the pull request head in the same job";
-var inconclusive = (error) => error instanceof BoardError && (isNoVerdict(error) || error.code === MALFORMED_RESPONSE_CODE || error.status >= 500);
+var inconclusive = (error) => error instanceof BoardError && (isNoVerdict(error) || error.code === MALFORMED_RESPONSE_CODE || error.status >= 500 || error.status >= 400 && error.code === null);
 async function waitFor(board, agent, id, o) {
   const deadline = o.clock.now() + o.timeoutSeconds * 1e3;
   let last = { status: "queued", summary: "" };

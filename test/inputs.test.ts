@@ -80,6 +80,18 @@ describe('readInputs', () => {
         expect(readInputs(withInputs({ 'INPUT_FAIL-ON': '' })).failOn.size).toBe(0);
     });
 
+    it('repo, base-branch and reply are read when valid and reply is refused when unknown', () => {
+        const inputs = readInputs(
+            withInputs({ INPUT_REPO: 'acme/notes-api', 'INPUT_BASE-BRANCH': ' main ', INPUT_REPLY: 'issue' })
+        );
+        expect(inputs.repo).toBe('acme/notes-api');
+        expect(inputs.baseBranch).toBe('main');
+        expect(inputs.reply).toBe('issue');
+        expect(() => readInputs(withInputs({ INPUT_REPLY: 'shout' }))).toThrow(
+            new UsageError('reply must be auto, none, pr or issue')
+        );
+    });
+
     it('agent must be the agent uuid, not a slug', () => {
         expect(() => readInputs(withInputs({ INPUT_AGENT: 'lane-agent' }))).toThrow(
             new UsageError("agent must be the agent's id (a uuid), not its slug")

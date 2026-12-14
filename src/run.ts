@@ -32,10 +32,13 @@ export interface RunDeps {
     delimiter?: string;
 }
 
-/** No verdict: no answer, a malformed answer or a 5xx. Only a coded 4xx refusal is a verdict. */
+/** No verdict: no answer, a malformed answer, a 5xx or a 4xx with no board error code. Only a coded 4xx refusal is a verdict. */
 const inconclusive = (error: unknown): error is BoardError =>
     error instanceof BoardError &&
-    (isNoVerdict(error) || error.code === MALFORMED_RESPONSE_CODE || error.status >= 500);
+    (isNoVerdict(error) ||
+        error.code === MALFORMED_RESPONSE_CODE ||
+        error.status >= 500 ||
+        (error.status >= 400 && error.code === null));
 
 async function waitFor(
     board: Board,

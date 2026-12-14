@@ -80,6 +80,7 @@ describe('repository shape', () => {
     it('README documents every input and never pairs pull_request_target with a head checkout', () => {
         const readme = read('README.md');
         for (const name of INPUTS) expect(readme, name).toContain(`\`${name}\``);
+        for (const name of OUTPUTS) expect(readme, name).toContain(`\`${name}\``);
         expect(readme).toContain('permissions');
         const fenced = readme.split(/^```.*$/m).filter((_, index) => index % 2 === 1);
         for (const chunk of fenced) {
