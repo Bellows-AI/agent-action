@@ -196,13 +196,14 @@ export function createBoard(options: {
                 const retryable =
                     error instanceof BoardError &&
                     (error.status === NO_RESPONSE_STATUS || RETRYABLE.includes(error.status));
-                const stopped = options.signal?.aborted || signal?.aborted;
+                const stop = AbortSignal.any([options.signal, signal].filter((s): s is AbortSignal => s !== undefined));
+                const stopped = stop.aborted;
                 if (!retryable || stopped || tries >= MAX_RETRIES) throw error;
                 const advised = RETRY_AFTER_STATUSES.includes((error as BoardError).status)
                     ? retryAfterMs(retryAfterOf.get(error as BoardError) ?? null)
                     : null;
-                await clock.sleep(advised ?? Math.min(BACKOFF_START_MS * 2 ** tries, BACKOFF_MAX_MS), options.signal);
-                if (options.signal?.aborted || signal?.aborted) throw error;
+                await clock.sleep(advised ?? Math.min(BACKOFF_START_MS * 2 ** tries, BACKOFF_MAX_MS), stop);
+                if (stop.aborted) throw error;
             }
         }
     }

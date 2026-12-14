@@ -211,6 +211,19 @@ describe('wait', () => {
         );
     });
 
+    it('a retry pause never outlives the deadline and no request follows it', async () => {
+        const started = Date.now();
+        const result = await runWith({
+            env: { INPUT_TIMEOUT: '1' },
+            clock: realClock,
+            respond: (_sent, index) => (index === 0 ? created() : json({}, 503, { 'retry-after': '30' })),
+        });
+        expect(result.code).toBe(1);
+        expect(Date.now() - started).toBeLessThan(3000);
+        expect(result.files.get('out')).toContain(block('status', 'timeout'));
+        expect(result.sent.filter((sent) => sent.method === 'GET')).toHaveLength(1);
+    });
+
     it('ignored input keys are reported as a notice', async () => {
         const result = await runWith({
             env: { INPUT_WAIT: 'false' },
